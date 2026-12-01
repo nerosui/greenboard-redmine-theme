@@ -6,8 +6,12 @@ module RedmineGreenboard
   # in greenboard_issue_numbers (GreenboardIssueNumber); URLs, "#123" in text, the REST API and
   # mails keep Redmine's own ids.
   module IssueKeys
-    # "DEMO-5", "MY-PROJECT-5": everything up to the last "-<digits>" is the project identifier
-    KEY_RE = /\A([A-Za-z][A-Za-z0-9_-]*?)-(\d+)\z/
+    # "DEMO-5", "MY-PROJECT-5", "2024WEB-5": everything up to the last "-<digits>" is the project
+    # identifier (Redmine allows identifiers that start with a digit)
+    KEY_RE = /\A([A-Za-z0-9][A-Za-z0-9_-]*?)-(\d+)\z/
+
+    # The largest number the integer column holds; a larger requested number is ignored
+    MAX_NUMBER = 2_147_483_647
 
     module_function
 
@@ -16,10 +20,15 @@ module RedmineGreenboard
     # the project, else one more than the highest number the project ever handed out.
     def assign(issue, requested = nil)
       return unless issue&.id && issue.project_id
+      # the plugin's migration has not run yet (an upgrade): leave numbering to its backfill
+      return unless GreenboardIssueNumber.table_exists?
 
       attempts = 0
       begin
         GreenboardIssueNumber.transaction(requires_new: true) do
+          # one number at a time per project: a locking read also sees rows committed after this
+          # transaction's snapshot (MySQL's REPEATABLE READ), so a retry does not pick the same number
+          Project.where(id: issue.project_id).lock.pluck(:id)
           rows = GreenboardIssueNumber.where(issue_id: issue.id)
           rows.where(current: true).where.not(project_id: issue.project_id).update_all(current: false)
           here = rows.find_by(project_id: issue.project_id)
@@ -30,7 +39,7 @@ module RedmineGreenboard
                                           number: free_number(issue.project_id, requested), current: true)
           end
         end
-      rescue ActiveRecord::RecordNotUnique
+      rescue ActiveRecord::RecordNotUnique, ActiveRecord::Deadlocked
         # another request took the same number at the same moment
         attempts += 1
         retry if attempts < 5
@@ -41,9 +50,11 @@ module RedmineGreenboard
     def free_number(project_id, requested)
       in_project = GreenboardIssueNumber.where(project_id: project_id)
       requested = requested.to_i
-      return requested if requested.positive? && !in_project.exists?(number: requested)
+      if requested.positive? && requested <= MAX_NUMBER && !in_project.where(number: requested).lock.exists?
+        return requested
+      end
 
-      (in_project.maximum(:number) || 0) + 1
+      (in_project.lock.order(number: :desc).limit(1).pluck(:number).first || 0) + 1
     end
 
     # The issue's number in its current project, or nil when it has none
@@ -55,9 +66,9 @@ module RedmineGreenboard
 
     # "DEMO-5"; "#123" for an issue without a number (or without a project)
     def key(issue)
-      ident = issue&.project&.identifier.to_s
+      ident = issue&.project&.identifier
       n = number(issue)
-      ident.empty? || n.nil? ? "##{issue&.id}" : "#{ident.upcase}-#{n}"
+      ident.blank? || n.nil? ? "##{issue&.id}" : "#{ident.upcase}-#{n}"
     end
 
     # { issue id => "DEMO-5" } for the given ids, in one query; ids without a number are left out

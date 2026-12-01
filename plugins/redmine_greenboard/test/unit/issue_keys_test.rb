@@ -41,6 +41,21 @@ class GreenboardIssueKeysTest < ActiveSupport::TestCase
     assert_equal "##{issue.id}", Keys.key(issue)
   end
 
+  def test_an_issue_without_a_project_falls_back_to_its_id
+    assert_equal '#', Keys.key(Issue.new)
+    assert_equal '#', Keys.key(nil)
+  end
+
+  def test_a_key_of_a_project_whose_identifier_starts_with_a_digit
+    issue = new_issue(Project.generate!(identifier: '2024web', tracker_ids: Tracker.ids))
+    assert_equal '2024WEB-1', Keys.key(issue)
+    assert_equal issue.id, Keys.issue_id_for('2024WEB-1')
+  end
+
+  def test_a_requested_number_too_large_for_the_column_is_ignored
+    assert_equal 1, Keys.number(new_issue(@a, gb_requested_number: 99_999_999_999))
+  end
+
   def test_a_key_finds_its_issue
     a1 = new_issue(@a)
     b1 = new_issue(@b)
