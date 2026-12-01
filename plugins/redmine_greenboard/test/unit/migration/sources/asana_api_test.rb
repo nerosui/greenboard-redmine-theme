@@ -34,6 +34,10 @@ class GreenboardMigrationAsanaApiTest < ActiveSupport::TestCase
     { 'resource_subtype' => 'comment_added', 'text' => text, 'created_at' => at, 'created_by' => { 'name' => 'Taro' } }
   end
 
+  def attachment(gid, name, url: "https://files.example/#{gid}")
+    { 'gid' => gid, 'name' => name, 'download_url' => url, 'created_at' => '2026-11-01T00:00:00.000Z' }
+  end
+
   def collect
     empty = { 'data' => [], 'next_page' => nil }
     routes = {
@@ -48,7 +52,14 @@ class GreenboardMigrationAsanaApiTest < ActiveSupport::TestCase
         [{ 'duration_minutes' => 30, 'entered_on' => '2026-11-01' }],
         [{ 'duration_minutes' => 90, 'entered_on' => '2026-11-02' }]
       ),
-      '/attachments' => { 'data' => [] }
+      '/attachments' => lambda do |q|
+        if q['parent'] == 'A'
+          offset_pages([attachment('1', 'a.txt')], [attachment('2', 'b.txt'), attachment('3', 'link', url: nil)]).call(q)
+        else
+          empty
+        end
+      end,
+      'https://files.example/1' => 'x', 'https://files.example/2' => 'x'
     }
     %w[B S].each do |gid|
       routes["/tasks/#{gid}/stories"] = empty
@@ -89,5 +100,17 @@ class GreenboardMigrationAsanaApiTest < ActiveSupport::TestCase
     assert_equal [{ 'opt_fields' => TIME_FIELDS, 'limit' => 100 },
                   { 'opt_fields' => TIME_FIELDS, 'limit' => 100, 'offset' => 'page1' }],
                  requests_to('/tasks/A/time_tracking_entries')
+  end
+
+  def test_attachments_over_several_pages
+    attachments = collect['issues'].first['attachments']
+    assert_equal %w[a.txt b.txt], attachments.map { |a| a['filename'] }, 'every page, only files stored in Asana'
+    assert_equal %w[asana-1 asana-2], attachments.map { |a| a['file'] }
+    assert_equal [{ 'parent' => 'A', 'opt_fields' => Asana::ATTACHMENT_FIELDS, 'limit' => 100 },
+                  { 'parent' => 'A', 'opt_fields' => Asana::ATTACHMENT_FIELDS, 'limit' => 100, 'offset' => 'page1' }],
+                 requests_to('/attachments').select { |q| q['parent'] == 'A' }
+    order = @http.calls.select { |p| p == '/attachments' || p.start_with?('https://files.example/') }
+    assert_equal ['/attachments', 'https://files.example/1', '/attachments', 'https://files.example/2'], order.first(4),
+                 "a page's files are downloaded before the next page is listed (signed URLs expire)"
   end
 end

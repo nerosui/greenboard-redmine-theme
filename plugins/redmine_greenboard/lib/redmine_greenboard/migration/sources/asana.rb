@@ -30,6 +30,7 @@ module RedmineGreenboard
         ].join(',')
         STORY_FIELDS = 'resource_subtype,text,created_at,created_by.name,created_by.email'
         TIME_FIELDS = 'duration_minutes,entered_on,created_at,created_by.name,created_by.email'
+        ATTACHMENT_FIELDS = 'name,download_url,host,created_at'
 
         def self.from_csv(table)
           raise Table::Error, 'missing Name column' unless table.has?(H[:subject])
@@ -91,6 +92,7 @@ module RedmineGreenboard
         private
 
         # every page of a list: each page names the offset of the next one, the last page none
+        # With a block, each page is handed over (and its result kept) before the next is fetched.
         def paged(path, params = {}, fields: TASK_FIELDS)
           all = []
           offset = nil
@@ -98,7 +100,8 @@ module RedmineGreenboard
             q = params.merge('opt_fields' => fields, 'limit' => 100)
             q['offset'] = offset if offset
             res = @http.get_json(path, q)
-            all.concat(Array(res['data']))
+            page = Array(res['data'])
+            all.concat(block_given? ? Array(yield(page)) : page)
             offset = res.dig('next_page', 'offset')
             break unless offset
           end
@@ -168,18 +171,20 @@ module RedmineGreenboard
         end
 
         # Files stored in Asana come with a short-lived signed download_url (no token needed);
-        # links to Google Drive / Dropbox etc. have none and are left out.
+        # links to Google Drive / Dropbox etc. have none and are left out. Each page is downloaded
+        # before the next is listed, so a URL is not left waiting behind every earlier download.
         def attachments(gid)
-          list = Array(@http.get_json('/attachments', 'parent' => gid, 'opt_fields' => 'name,download_url,host,created_at')['data'])
-          list.filter_map do |a|
-            next if a['download_url'].to_s.empty?
+          paged('/attachments', { 'parent' => gid }, fields: ATTACHMENT_FIELDS) do |page|
+            page.filter_map do |a|
+              next if a['download_url'].to_s.empty?
 
-            file = "asana-#{a['gid']}"
-            @http.download(a['download_url'], File.join(@run.files_dir, file))
-            { 'filename' => a['name'], 'file' => file, 'created_on' => Base.time(a['created_at']) }
-          rescue Http::Error => e
-            @run.log("#{gid}: attachment #{a['name']} skipped (#{e.message})")
-            nil
+              file = "asana-#{a['gid']}"
+              @http.download(a['download_url'], File.join(@run.files_dir, file))
+              { 'filename' => a['name'], 'file' => file, 'created_on' => Base.time(a['created_at']) }
+            rescue Http::Error => e
+              @run.log("#{gid}: attachment #{a['name']} skipped (#{e.message})")
+              nil
+            end
           end
         end
       end
