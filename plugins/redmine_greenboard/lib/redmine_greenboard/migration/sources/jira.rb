@@ -226,7 +226,7 @@ module RedmineGreenboard
           all = []
           start = 0
           loop do
-            page = @http.get_json(path, { 'startAt' => start }.merge(params))
+            page = @http.get_json(path, params.merge('startAt' => start))
             list = Array(page[key])
             all.concat(list)
             start += list.size
