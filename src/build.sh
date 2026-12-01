@@ -99,7 +99,12 @@ else
   if [ -x "$ROOT/node_modules/.bin/esbuild" ]; then
     set -- "$ROOT/node_modules/.bin/esbuild"
   elif command -v npx >/dev/null 2>&1; then
-    ESBUILD_VERSION="$(node -p 'require(process.argv[1]).packages["node_modules/esbuild"].version' "$ROOT/package-lock.json")"
+    ESBUILD_VERSION="$(node -p '((require(process.argv[1]).packages || {})["node_modules/esbuild"] || {}).version || ""' \
+      "$ROOT/package-lock.json" 2>/dev/null || true)"
+    if [ -z "$ESBUILD_VERSION" ]; then
+      echo "esbuild version not found in package-lock.json: run 'npm ci', or use --dev for an unminified build" >&2
+      exit 1
+    fi
     set -- npx --yes "esbuild@$ESBUILD_VERSION"
   else
     echo "esbuild not found: run 'npm ci' (Node.js required), or use --dev for an unminified build" >&2
