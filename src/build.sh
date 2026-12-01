@@ -2,10 +2,10 @@
 # Build the Greenboard theme from src/css/*.css and src/js/*.js (concatenated in filename order).
 #   ./src/build.sh         -> minified themes/greenboard/stylesheets/application.css, themes/greenboard/javascripts/theme.js
 #   ./src/build.sh --dev   -> same files, concatenated only (readable, with per-file markers) for local debugging
-# Minification uses esbuild: ./node_modules/.bin/esbuild after `npm ci`, otherwise `npx esbuild@<pinned version>`.
+# Minification uses esbuild: ./node_modules/.bin/esbuild after `npm ci`, otherwise `npx esbuild@<version>`, where
+# <version> is read from package-lock.json (the version `npm ci` installs), so it is written in one place only.
 # Commit only the minified build (the default).
 set -e
-ESBUILD_VERSION=0.28.2   # keep in sync with package.json
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/src"
 OUT_CSS="$ROOT/themes/greenboard/stylesheets/application.css"
@@ -61,7 +61,7 @@ MODE=min
 case "${1:-}" in
   '') ;;
   --dev) MODE=dev ;;
-  -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
   *) echo "unknown option: $1 (use --dev)" >&2; exit 2 ;;
 esac
 
@@ -99,6 +99,7 @@ else
   if [ -x "$ROOT/node_modules/.bin/esbuild" ]; then
     set -- "$ROOT/node_modules/.bin/esbuild"
   elif command -v npx >/dev/null 2>&1; then
+    ESBUILD_VERSION="$(node -p 'require(process.argv[1]).packages["node_modules/esbuild"].version' "$ROOT/package-lock.json")"
     set -- npx --yes "esbuild@$ESBUILD_VERSION"
   else
     echo "esbuild not found: run 'npm ci' (Node.js required), or use --dev for an unminified build" >&2
