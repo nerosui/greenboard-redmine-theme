@@ -196,13 +196,12 @@ module RedmineGreenboard
         end
 
         # Time tracking switched off (or no permission to see work logs) answers 403/404: a refusal
-        # before any issue gave its work logs turns them off for the run; after that, a refusal
-        # skips only that issue's work logs.
+        # before any work log page came back turns them off for the run; after that (a later issue,
+        # or a later page of the same issue), a refusal skips only that issue's work logs.
         def worklogs(key)
           return [] if @no_worklogs
 
-          all = start_at_pages("/rest/api/3/issue/#{key}/worklog", 'worklogs', 'maxResults' => 1000)
-          @worklogs_ok = true
+          all = start_at_pages("/rest/api/3/issue/#{key}/worklog", 'worklogs', 'maxResults' => 1000) { @worklogs_ok = true }
           all.filter_map do |w|
             Base.time_entry(user: api_person(w['author']), spent_on: w['started'],
                             hours: Base.seconds_to_hours(w['timeSpentSeconds']), comment: Adf.to_markdown(w['comment']),
@@ -222,11 +221,13 @@ module RedmineGreenboard
 
         # every page of an issue's comments or work logs: +startAt+ moves past what came back,
         # until a page is empty or +total+ is reached. (The issue search pages by nextPageToken.)
+        # The block, if given, runs once the first page has come back.
         def start_at_pages(path, key, params)
           all = []
           start = 0
           loop do
             page = @http.get_json(path, params.merge('startAt' => start))
+            yield if block_given? && start.zero?
             list = Array(page[key])
             all.concat(list)
             start += list.size

@@ -52,6 +52,21 @@ class GreenboardMigrationJiraApiTest < ActiveSupport::TestCase
     assert_includes @run.logs, 'SHOP-2: work logs skipped (404)'
   end
 
+  def test_a_refusal_after_the_first_page_skips_only_that_issue
+    list = (1..3).map do |n|
+      { 'author' => { 'accountId' => 'u1' }, 'started' => "2026-11-0#{n}T01:00:00.000+0000", 'timeSpentSeconds' => 3600 }
+    end
+    first_page_only = lambda do |q|
+      raise Migration::Http::Error.new('HTTP 403', 403) unless q['startAt'].zero?
+
+      { 'worklogs' => list.first(2), 'startAt' => 0, 'total' => list.size }
+    end
+    data = collect(first_page_only, { 'total' => 1, 'worklogs' => [list.last] })
+    assert_equal [0, 1], data['issues'].map { |i| i['time_entries'].size }, 'the next issue still gets its work logs'
+    assert_includes @run.logs, 'SHOP-1: work logs skipped (403)'
+    assert_not_includes @run.logs, 'Jira: work logs not available (403)'
+  end
+
   def test_other_errors_still_fail_the_collection
     assert_raises(Migration::Http::Error) { collect(Migration::Http::Error.new('HTTP 500', 500)) }
   end
