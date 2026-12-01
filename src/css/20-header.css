@@ -41,12 +41,11 @@ html.gb-header-ready #top-menu :is(.general-menu, .general-menu > .top-menu__lin
 
 /* global links */
 html.gb-header-ready #top-menu > ul,
-html.gb-header-ready #top-menu .general-menu > .top-menu__links > ul { display: flex; align-items: stretch; gap: 0; margin: 0 0 0 8px; padding: 0; }
+html.gb-header-ready #top-menu .general-menu > .top-menu__links > ul { display: flex; align-items: stretch; gap: 0; margin: 0 0 0 8px; padding: 0; order: 1; }
 html.gb-header-ready #top-menu > ul > li,
 html.gb-header-ready #top-menu .general-menu > .top-menu__links > ul > li { float: none; display: flex; }
-/* After a narrow -> wide resize core re-appends the menu behind the tools, with the drawer icons still in the links. */
-html.gb-header-ready #top-menu > ul,
-html.gb-header-ready #top-menu .general-menu > .top-menu__links > ul { order: 1; }
+/* After a narrow -> wide resize core re-appends the menu behind the tools, with the drawer icons still in the links:
+   the links keep order 1 (above) and the tools come after them. */
 html.gb-header-ready #top-menu > .gb-topbar-tools { order: 2; }
 html.gb-header-ready #top-menu > ul > li > a > svg,
 html.gb-header-ready #top-menu .general-menu > .top-menu__links > ul > li > a > svg { display: none; }

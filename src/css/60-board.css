@@ -212,6 +212,7 @@
 .controller-issues_panel #content table.issues-panel:not(.gb-board--grouped) td.issue-card-receiver { height: 240px; }
 
 .controller-issues_panel #content .issue-cards {
+  position: relative; /* holds the drag ghost (.gb-drag-ghost below) */
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -357,10 +358,10 @@
   box-shadow: var(--gb-shadow-md);
   cursor: grabbing;
   opacity: 1 !important;
+  z-index: 10;
 }
 
 /* the slot a dragged card leaves behind (JS inserts .gb-drag-ghost while dragging) */
-.controller-issues_panel #content .issue-cards { position: relative; }
 .controller-issues_panel #content .issue-cards > .gb-drag-ghost {
   position: absolute;
   z-index: 0;
@@ -370,7 +371,6 @@
   background: var(--gb-primary-softer);
   pointer-events: none;
 }
-.controller-issues_panel #content .issue-card.ui-draggable-dragging { z-index: 10; }
 /* the lifted shadow must beat the card :hover shadow (the pointer stays over the dragged card) */
 .controller-issues_panel #content .issue-card.ui-draggable-dragging,
 .controller-issues_panel #content .issue-card.ui-draggable-dragging:not(.add-issue-card):hover {
@@ -698,8 +698,8 @@
    The plugin puts it only under the first column (one per lane when grouped). The header ＋ does the same
    job on every layout, so this one is hidden; it only returns on phones in grouped mode, where lanes stack
    their statuses and there is no header row (see the end of this file). */
-.controller-issues_panel #content .issue-cards > .add-issue-card { display: none; }
 .controller-issues_panel #content .issue-cards > .add-issue-card {
+  display: none;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;

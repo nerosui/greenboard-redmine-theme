@@ -119,9 +119,9 @@ a.gb-box-link {
   font-weight: var(--gb-fw-bold);
   line-height: 1;
   background: var(--gb-av-0);
+  border-radius: 50%;
   user-select: none;
 }
-.gb-members .gb-avatar { border-radius: 50%; }
 .gb-members .gb-avatar--20 { width: 20px; height: 20px; font-size: 12px; }
 .gb-members .gb-avatar--anon { background: var(--gb-surface-3); color: var(--gb-text-2); }
 .gb-members .gb-avatar[data-av="1"] { background: var(--gb-av-1); }
@@ -333,7 +333,9 @@ body.controller-my.action-page #my-page .block-receiver.ui-sortable:empty,
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-#my-page .mypage-box table.list td.subject .gb-subj__status { display: none; flex: none; }
+/* one status pill width (= 「処理済み」, the same value as the version page's related issues), so the key after it
+   starts on one line in every row */
+#my-page .mypage-box table.list td.subject .gb-subj__status { display: none; flex: none; box-sizing: border-box; min-width: 72px; justify-content: center; }
 /* off-screen copy of a status pill, measured by 70-dashboard-project-home.js */
 #my-page .gb-status.gb-status-probe { position: absolute; top: 0; left: -9999px; visibility: hidden; pointer-events: none; }
 #my-page .mypage-box table.list td.buttons { width: 36px; padding-right: 0; text-align: right; }
@@ -729,7 +731,8 @@ body.controller-my.action-page #my-page .block-receiver.ui-sortable:empty,
   font-style: normal;
   color: var(--gb-text-2);
 }
-.controller-projects.action-show .news.box .author { font-size: var(--gb-fs-sm); font-style: normal; color: var(--gb-muted); }
+/* on its own line under the clamped summary (its <br> is hidden below) */
+.controller-projects.action-show .news.box .author { display: block; margin-top: 2px; font-size: var(--gb-fs-sm); font-style: normal; color: var(--gb-muted); }
 .controller-projects.action-show .news.box .author a { color: var(--gb-text-2); }
 .controller-projects.action-show .news.box > p.gb-linkrow { border-bottom: 0; padding: 0; }
 
@@ -794,6 +797,12 @@ body.controller-my.action-page #my-page .block-receiver.ui-sortable:empty,
   color: var(--gb-tr-fg, var(--gb-on-accent));
   background: var(--gb-tr-x, var(--gb-tr-default));
   white-space: nowrap;
+  /* one width (= 「サポート」, as on the version / time entry pages and the timelines), so the issue keys start
+     on one line in every row */
+  box-sizing: border-box;
+  min-width: 64px;
+  justify-content: center;
+  text-align: center;
 }
 /* the block's own width decides (sidebars and the 2-column grid change it, not only the viewport):
    below 560px the プロジェクト column folds into a muted second line under the subject, unless every issue of
@@ -868,7 +877,6 @@ body.controller-my.action-page #my-page .block-receiver.ui-sortable:empty,
 
 /* 最新ニュース: the <br> after the clamped summary added an empty line before the author */
 .controller-projects.action-show .news.box .summary + br { display: none; }
-.controller-projects.action-show .news.box .author { display: block; margin-top: 2px; }
 
 /* dashboard tables: the key repeated in the meta line (shown when the # column folds away) */
 #my-page .mypage-box table.list td.subject .gb-subj__key {
@@ -890,29 +898,10 @@ body.controller-my.action-page #my-page .block-receiver.ui-sortable:empty,
 #my-page .mypage-box table.list.issues td.project { max-width: none; overflow: visible; }
 #my-page .mypage-box table.list.issues td.project > a { display: inline-block; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 
-/* ==========================================================================
-   Round 6 — strict review fixes
-   ========================================================================== */
-
-/* ==========================================================================
-   Round 8 — strict review (round 2)
-   ========================================================================== */
-/* phones: one status pill width (= 「処理済み」), so the key after it starts on one line in every row */
-#my-page .mypage-box table.list td.subject .gb-subj__status { box-sizing: border-box; min-width: 68px; justify-content: center; }
-
-/* ==========================================================================
-   Round 9 — strict review (round 3)
-   ========================================================================== */
-/* one tracker badge width (= 「サポート」, as on the version / time entry pages and the timelines), so the
-   issue keys start on one line in every row */
-#my-page table.list td .gb-tracker { box-sizing: border-box; min-width: 64px; justify-content: center; text-align: center; }
-/* one status pill width (= 「処理済み」), the same value as the version page's related issues */
-#my-page .mypage-box table.list td.subject .gb-subj__status { min-width: 72px; }
-
 /* footer 「すべて見る」 under a list card: phones only, where the header link gives way (dashboard) or the
    list is cut to fewer rows (project home) */
-.gb-box-foot { display: none; }
 .gb-box-foot {
+  display: none;
   margin: 12px 0 0;
   padding: 10px 0 0;
   border-top: 1px solid var(--gb-border);

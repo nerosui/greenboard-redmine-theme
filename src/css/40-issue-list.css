@@ -232,10 +232,9 @@ table.list.issues tr.overdue:not(.context-menu-selection) td.due_date { color: v
 
 /* row "…" button: header cell back to a table cell (global .buttons is flex), and the column
    sticks to the right edge so the menu stays reachable when the table scrolls horizontally */
-table.list.issues > thead > tr > th.buttons { display: table-cell; width: 36px; padding: 0; }
+table.list.issues > thead > tr > th.buttons { display: table-cell; width: 36px; padding: 0; background: var(--gb-surface-2); }
 table.list.issues > thead > tr > th.buttons,
 table.list.issues > tbody > tr > td.buttons { position: sticky; right: 0; z-index: 1; }
-table.list.issues > thead > tr > th.buttons { background: var(--gb-surface-2); }
 table.list.issues > tbody > tr > td.buttons { background: var(--gb-surface); }
 table.list.issues > tbody > tr.issue:hover > td.buttons { background: var(--gb-primary-softer); }
 table.list.issues > tbody > tr.group > td.buttons { background: var(--gb-surface-2); }
@@ -433,7 +432,7 @@ body.controller-reports table.list > thead > tr > th {
   text-align: right;
   white-space: nowrap;
 }
-body.controller-reports table.list > thead > tr > th:first-child { text-align: left; }
+body.controller-reports table.list > thead > tr > th:first-child { text-align: left; padding-left: 16px; }
 body.controller-reports table.list td {
   height: 40px;
   padding: 8px 12px;
@@ -443,7 +442,7 @@ body.controller-reports table.list td {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-body.controller-reports table.list td.name { width: 100%; text-align: left; white-space: normal; font-weight: var(--gb-fw-medium); }
+body.controller-reports table.list td.name { width: 100%; padding-left: 16px; text-align: left; white-space: normal; font-weight: var(--gb-fw-medium); }
 body.controller-reports table.list tbody tr:hover { background: var(--gb-primary-softer); }
 body.controller-reports table.list tfoot td { border-bottom: 0; background: var(--gb-surface-2); font-weight: var(--gb-fw-bold); height: 40px; }
 body.controller-reports table.list tfoot td:first-child { text-align: left; color: var(--gb-text-2); font-size: 13px; padding-left: 16px; }
@@ -457,8 +456,6 @@ body.controller-reports table.list td:not(.name):not(:first-child) { width: 1%; 
 body.controller-reports table.list > thead > tr > th:last-child,
 body.controller-reports table.list td:last-child,
 body.controller-reports table.list > :is(tbody, tfoot) > tr > td:not(.name):not(:first-child):last-child { padding-right: 16px; }
-body.controller-reports table.list td.name { padding-left: 16px; }
-body.controller-reports table.list > thead > tr > th:first-child { padding-left: 16px; }
 /* detailed report (/issues/report/:detail) — single wide table in a bordered box (JS wrapper) that scrolls
    sideways when the table is wider than the box: the border and corners stay visible, the name column is pinned,
    and a fade on the right edge shows that more columns follow (it goes away at the scroll end) */

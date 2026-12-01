@@ -378,7 +378,8 @@ div.wiki th, div.wiki td {
   min-width: 6em;
   max-width: 32em;
 }
-div.wiki td { min-width: 8em; }
+/* a narrow column is fine when the table fits; only 4+ column tables keep wide cells on phones (rule below) */
+div.wiki td { min-width: 5em; }
 div.wiki td:empty { min-width: 3em; }
 /* phones: off-screen columns of wide tables (4+ columns) wrap less, so rows stay even */
 @media screen and (max-width: 599.98px) {
@@ -386,6 +387,7 @@ div.wiki td:empty { min-width: 3em; }
   div.wiki table:has(tr > :nth-child(4)) td:empty { min-width: 3em; }
 }
 div.wiki th {
+  min-width: 4em;
   background: var(--gb-surface-2);
   font-size: 13px;
   font-weight: var(--gb-fw-bold);
@@ -604,6 +606,7 @@ div.wiki-page .contextual[id^="section-"] a:hover .icon-svg { stroke: var(--gb-l
   height: 24px;
   padding: 0 8px;
   margin-left: auto;
+  margin-right: -8px; /* the text ends on the prose edge, not 8px inside it */
   border-radius: var(--gb-radius-sm);
   color: var(--gb-link);
   font-weight: var(--gb-fw-medium);
@@ -639,7 +642,8 @@ div.wiki-page .contextual[id^="section-"] a:hover .icon-svg { stroke: var(--gb-l
 .controller-wiki.action-show #content > fieldset.collapsible > div { padding: 12px 0 0; }
 .controller-wiki.action-show #content > fieldset.collapsible + p.wiki-update-info { margin-top: 16px; border-top: 0; padding-top: 0; }
 .controller-wiki.action-show #wiki_add_attachment .box { margin: 0 0 12px; }
-.controller-wiki.action-show #content > p.other-formats { max-width: var(--gb-prose-max); }
+/* the text buttons end on the prose edge, not 8px inside it */
+.controller-wiki.action-show #content > p.other-formats { max-width: calc(var(--gb-prose-max) + 8px); margin-right: -8px; }
 
 /* old version view (/wiki/Page/1): revision meta strip */
 .controller-wiki.action-show #content > h2 + p {
@@ -665,7 +669,8 @@ div.wiki-page .contextual[id^="section-"] a:hover .icon-svg { stroke: var(--gb-l
 .controller-wiki #content > h2 a:link,
 .controller-wiki #content > h2 a:visited { color: var(--gb-text-2); font-weight: var(--gb-fw-medium); text-decoration: none; }
 .controller-wiki #content > h2 a:hover { color: var(--gb-link); text-decoration: underline; }
-.controller-wiki #content > h2 .gb-wiki-title-action { color: var(--gb-text-2); font-weight: var(--gb-fw-medium); }
+/* every 「ページ › 操作」 title reads the same (page = quiet link, current step = strong) */
+.controller-wiki #content > h2 .gb-wiki-title-action { color: var(--gb-text); font-weight: var(--gb-fw-bold); }
 .controller-wiki #content > h2 .gb-wiki-crumb-sep { margin: 0 8px; font-size: 18px; color: var(--gb-disabled); font-weight: var(--gb-fw-normal); }
 
 /* =====================================================================
@@ -842,7 +847,10 @@ li.gb-collapsed > .gb-wiki-tree-row .gb-wiki-tree-toggle .icon-svg { transform: 
    5. Edit / new / rename forms
    ===================================================================== */
 .controller-wiki :is(form#wiki_form, form#new_page, form#edit_wiki_page) { display: block; }
-.controller-wiki form#wiki_form { max-width: var(--gb-form-max); }
+/* 960px cap, but when the card is less than 48px wider the form fills it (no lopsided 7px gap) */
+.controller-wiki form#wiki_form {
+  max-width: max(var(--gb-form-max), min(100%, calc((var(--gb-form-max) + 48px - 100%) * 1000 + 100%)));
+}
 .controller-wiki form#wiki_form > .box.tabular,
 .controller-wiki form#new_page > .box.tabular,
 .controller-wiki form#edit_wiki_page > .box.tabular {
@@ -1213,11 +1221,18 @@ button.gb-wiki-split-toggle .gb-wiki-split-icon {
    6. History / diff / annotate
    ===================================================================== */
 .controller-wiki.action-history #content form > p:has(> input[type=submit]) { margin: 0 0 12px; }
-.controller-wiki.action-history #content form > table + p:has(> input[type=submit]) { margin: 12px 0 0; }
+.controller-wiki.action-history #content form > table + p:has(> input[type=submit]) { display: none; margin: 12px 0 0; }
+/* one 差分を表示 above the table; the bottom one only for long histories (≥ 10 rows) */
+.controller-wiki.action-history #content form:has(table.wiki-page-versions tbody > tr:nth-child(10)) > table + p:has(> input[type=submit]) { display: block; }
 .controller-wiki.action-history #content form > p > input[type=submit] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
   height: var(--gb-control-h-sm);
   padding: 0 12px;
   font-size: 12px;
+  line-height: 1;
 }
 table.list.wiki-page-versions { width: 100%; }
 table.list.wiki-page-versions th { text-align: left; white-space: nowrap; }
@@ -1267,7 +1282,7 @@ table.list.wiki-page-versions td.buttons a:hover { background: var(--gb-primary-
 table.list.wiki-page-versions td.buttons a.icon-del,
 table.list.wiki-page-versions td.buttons a.icon-del:link { color: var(--gb-danger-fg); }
 table.list.wiki-page-versions td.buttons a.icon-del:hover { background: var(--gb-danger-soft); }
-table.list.wiki-page-versions td.buttons a .icon-svg { width: 14px; height: 14px; stroke: currentColor; }
+table.list.wiki-page-versions td.buttons a .icon-svg { flex: none; width: 14px; height: 14px; stroke: currentColor; }
 table.list.wiki-page-versions td.buttons a.icon-del .icon-svg { stroke: var(--gb-danger); }
 .controller-wiki.action-history .pagination { margin-top: 12px; }
 
@@ -1443,7 +1458,7 @@ pre.text-diff,
   align-items: center;
   gap: 8px;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 8px; /* the 「…前に更新」 column ends on the same edge as the export links below */
   border-radius: var(--gb-radius-sm);
   font-size: var(--gb-fs-md);
   color: var(--gb-text);
@@ -1459,6 +1474,7 @@ pre.text-diff,
 .controller-wiki.action-date_index #content > ul > li > a .gb-wiki-row-meta {
   margin-left: auto;
   font-size: var(--gb-fs-sm);
+  font-weight: var(--gb-fw-normal); /* never bold (top-level links are) */
   color: var(--gb-muted);
   white-space: nowrap;
 }
@@ -1560,13 +1576,6 @@ html body.controller-wiki #content > p.breadcrumb {
   min-height: 32px;
 }
 
-/* right edges: text buttons in the footer rows end on the prose edge, not 8px inside it */
-.controller-wiki p.wiki-update-info a.gb-wiki-history-link,
-.controller-wiki p.wiki-update-info a.gb-wiki-history-link:link,
-.controller-wiki p.wiki-update-info a.gb-wiki-history-link:visited { margin-right: -8px; }
-.controller-wiki.action-show #content > p.other-formats { margin-right: -8px; }
-.controller-wiki.action-show #content > p.other-formats { max-width: calc(var(--gb-prose-max) + 8px); }
-
 /* counts as the shared pill (ページ 7 / ファイル 1 on issues) instead of "(0)" */
 .gb-wiki-count {
   display: inline-flex;
@@ -1619,19 +1628,8 @@ html body.controller-wiki #content > p.breadcrumb {
 .gb-wiki-oldrev-by a.user { color: var(--gb-text); font-weight: var(--gb-fw-bold); }
 .gb-wiki-oldrev-note { color: var(--gb-text); }
 
-/* secondary titles: every 「ページ › 操作」 title reads the same (page = quiet link, current step = strong) */
-.controller-wiki #content > h2 .gb-wiki-title-action { color: var(--gb-text); font-weight: var(--gb-fw-bold); }
 
-/* history: one 差分を表示 above the table; the bottom one only for long histories (≥ 10 rows) */
-.controller-wiki.action-history #content form > table + p:has(> input[type=submit]) { display: none; }
-.controller-wiki.action-history #content form:has(table.wiki-page-versions tbody > tr:nth-child(10)) > table + p:has(> input[type=submit]) { display: block; }
-.controller-wiki.action-history #content form > p > input[type=submit] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  line-height: 1;
-}
+/* history: pagination under the table */
 .controller-wiki.action-history #content form > .pagination {
   display: flex;
   align-items: center;
@@ -1643,7 +1641,6 @@ html body.controller-wiki #content > p.breadcrumb {
 }
 .controller-wiki.action-history #content form > .pagination ul.pages:empty { display: none; }
 .controller-wiki.action-history #content form > .pagination .items { padding: 0; }
-table.list.wiki-page-versions td.buttons a .icon-svg { flex: none; }
 table.list.wiki-page-versions td.buttons a { vertical-align: middle; }
 
 /* diff: body and header card share the same right edge */
@@ -1721,10 +1718,6 @@ table.list.wiki-page-versions td.buttons a { vertical-align: middle; }
 }
 
 
-/* index rows: 8px side padding so the 「…前に更新」 column ends on the same edge as the export links below */
-.controller-wiki #content ul.pages-hierarchy li > a,
-.controller-wiki.action-date_index #content > ul > li > a { padding: 0 8px; }
-
 /* =====================================================================
    11. Round 3 polish
    ===================================================================== */
@@ -1755,13 +1748,6 @@ div.wiki .gb-wiki-table-scroll > table {
   border: 0;
   border-radius: 0;
 }
-/* a narrow column is fine when the table fits; only 4+ column tables keep wide cells on phones (rule above) */
-div.wiki td { min-width: 5em; }
-div.wiki th { min-width: 4em; }
-
-/* index rows: the 「…前に更新」 column is never bold (top-level links are) */
-.controller-wiki #content ul.pages-hierarchy li > a .gb-wiki-row-meta,
-.controller-wiki.action-date_index #content > ul > li > a .gb-wiki-row-meta { font-weight: var(--gb-fw-normal); }
 
 /* both indexes: list -> 「他の形式にエクスポート」 is exactly 16px on every width */
 .controller-wiki:is(.action-index, .action-date_index) #content > ul { margin-bottom: 0; }
@@ -1814,10 +1800,7 @@ html body .contextual .drdn-items > .gb-wiki-menu-sep {
   border-radius: 0;
 }
 
-/* edit form: 960px cap, but when the card is less than 48px wider the form fills it (no lopsided 7px gap) */
-.controller-wiki form#wiki_form {
-  max-width: max(var(--gb-form-max), min(100%, calc((var(--gb-form-max) + 48px - 100%) * 1000 + 100%)));
-}
+/* edit form: the card inside the form takes the form's full width */
 .controller-wiki form#wiki_form > .box.tabular,
 .controller-wiki form#wiki_form > div.tabular { max-width: none; }
 

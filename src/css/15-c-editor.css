@@ -155,6 +155,7 @@ label.error + * .jstBlock:focus-within { box-shadow: var(--gb-focus-danger); }
   padding: 0;
   border: 0;
   border-radius: var(--gb-radius-sm);
+  position: relative; /* holds the dark-mode glyph (::after below) */
   background-color: transparent;
   background-size: 16px 16px;
   box-shadow: none;
@@ -177,7 +178,6 @@ label.error + * .jstBlock:focus-within { box-shadow: var(--gb-focus-danger); }
 .jstBlock .jstElements .jstb_pre::before { color: var(--gb-text-2); }
 /* dark mode: core's toolbar icons are black SVG backgrounds. Paint the same shape on top in
    --gb-core-glyph (transparent in light mode, so nothing changes there). */
-.jstBlock .jstElements button { position: relative; }
 .jstBlock .jstElements button::after {
   content: "";
   position: absolute;

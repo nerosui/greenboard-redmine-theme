@@ -401,7 +401,7 @@ body.controller-issues.action-show div.issue .gb-sec--files .attachments > table
 body.controller-issues.action-show div.issue .gb-sec--files .attachments > table td:first-child { width: 100%; padding-left: 0; color: var(--gb-text); }
 body.controller-issues.action-show div.issue .gb-sec--files .attachments > table td:empty { padding: 0; }
 body.controller-issues.action-show div.issue .gb-sec--files .attachments > table td:last-child { padding-right: 0; text-align: right; width: 36px; }
-body.controller-issues.action-show div.issue .gb-sec--files .attachments > table tr:last-child td { border-bottom: 0; }
+body.controller-issues.action-show div.issue .gb-sec--files .attachments > table tr:last-child td { border-bottom: 0; padding-bottom: 0; }
 body.controller-issues.action-show div.issue .gb-sec--files .attachments a.icon-attachment { display: inline-flex; align-items: center; gap: 6px; color: var(--gb-link); font-weight: var(--gb-fw-medium); }
 body.controller-issues.action-show div.issue .gb-sec--files .attachments a.icon-attachment svg { width: 16px; height: 16px; stroke: var(--gb-text-2); }
 body.controller-issues.action-show div.issue .gb-sec--files .attachments .size { margin-left: 6px; font-size: var(--gb-fs-sm); color: var(--gb-text-2); }
@@ -583,7 +583,7 @@ body.controller-issues.action-show #relations { container-type: inline-size; }
   body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.done_ratio { display: none; }
   /* assignee collapses to its avatar (name on hover / for screen readers) so the subject keeps >= ~430px */
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr > td.assigned_to,
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.assigned_to { width: 40px; padding-left: 8px; padding-right: 8px; text-overflow: clip; }
+  body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.assigned_to { width: 36px; padding-left: 8px; padding-right: 8px; text-overflow: clip; }
   body.controller-issues.action-show :is(#issue_tree, #relations) td.assigned_to .gb-user-chip { position: relative; display: inline-flex; vertical-align: middle; }
   body.controller-issues.action-show :is(#issue_tree, #relations) td.assigned_to .gb-user-chip > .gb-avatar { margin: 0; }
   body.controller-issues.action-show :is(#issue_tree, #relations) td.assigned_to .gb-user-chip > a.user {
@@ -597,8 +597,6 @@ body.controller-issues.action-show #relations { container-type: inline-size; }
   body.controller-issues.action-show :is(#issue_tree, #relations) td.assigned_to .gb-user-chip > a.user:focus-visible { box-shadow: var(--gb-focus-ring); }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr > td.due_date,
   body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.due_date { width: 104px; padding-left: 8px; padding-right: 8px; text-overflow: clip; }
-  body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr > td.assigned_to,
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.assigned_to { width: 36px; padding-left: 8px; padding-right: 8px; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr > td.status,
   body.controller-issues.action-show #relations table.list.issues > tbody > tr > td.status { width: 84px; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr > td.buttons,
@@ -627,15 +625,11 @@ body.controller-issues.action-show #relations { container-type: inline-size; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td,
   body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td { height: auto; min-height: 28px; display: flex; align-items: center; border-bottom: 0; padding-top: 0; padding-bottom: 0; width: auto; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td.subject,
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td.subject { display: block; grid-column: 1 / -1; padding: 0 0 4px; line-height: 28px; width: auto; }
+  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td.subject { display: block; grid-column: 1 / -1; padding: 0 0 4px; line-height: 28px; width: auto; flex: 1 0 100%; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td.status,
   body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td.status { padding-left: 0; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td:is(.status, .assigned_to, .due_date, .done_ratio),
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td:is(.status, .assigned_to, .due_date, .done_ratio) { width: auto; }
-  body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td.subject,
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td.subject { flex: 1 0 100%; }
-  body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td:is(.status, .assigned_to, .due_date, .done_ratio),
-  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td:is(.status, .assigned_to, .due_date, .done_ratio) { flex: 0 1 auto; min-width: 0; padding: 0; }
+  body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td:is(.status, .assigned_to, .due_date, .done_ratio) { width: auto; flex: 0 1 auto; min-width: 0; padding: 0; }
   body.controller-issues.action-show #issue_tree table.list.issues > tbody > tr[data-gb-sub] > td.assigned_to,
   body.controller-issues.action-show #relations table.list.issues > tbody > tr[data-gb-sub] > td.assigned_to { max-width: 180px; }
   /* nothing to show: no empty gap and no lone 0% stub */
@@ -956,7 +950,8 @@ body.controller-issues.action-show #watchers ul.watchers li a.delete svg { width
 body.controller-issues.action-show p.other-formats span + span::before,
 body.controller-issues.action-index p.other-formats span + span::before { content: none; }
 
-/* 予定工数: own value (or – when only the subtask total exists) + total in small secondary text */
+/* 予定工数: own value (or – when only the subtask total exists) + total in small secondary text,
+   in parentheses like 「(期日まで 1日)」 */
 body.controller-issues.action-show div.issue .estimated-hours .gb-est-own--empty { color: var(--gb-muted); }
 body.controller-issues.action-show div.issue .estimated-hours .gb-est-total { font-size: 12px; color: var(--gb-text-2); font-variant-numeric: tabular-nums; }
 
@@ -1044,12 +1039,9 @@ body.controller-issues.action-show #relations td.subject .gb-rel-type { height: 
   }
 }
 
-/* ---------- 予定工数: total in parentheses like 「(期日まで 1日)」 ---------- */
-body.controller-issues.action-show div.issue .estimated-hours .gb-est-total { color: var(--gb-text-2); }
 
 /* ---------- files: meta line under the file name, same 16px bottom as the other sections ---------- */
 body.controller-issues.action-show div.issue .gb-sec--files { padding-bottom: 16px; }
-body.controller-issues.action-show div.issue .gb-sec--files .attachments > table tr:last-child td { padding-bottom: 0; }
 @media screen and (max-width: 599.98px) {
   body.controller-issues.action-show div.issue .gb-sec--files .attachments table tr:last-child { padding-bottom: 0; }
   body.controller-issues.action-show div.issue .gb-sec--files .attachments table td:has(> span.author) { padding-left: 22px; }

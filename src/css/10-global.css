@@ -587,7 +587,6 @@ p.buttons, div.buttons, .buttons { display: flex; flex-wrap: wrap; align-items: 
 p.buttons > *, .tabular + input[type=submit] { margin-left: 0; }
 p.buttons input[type=submit] + input[type=submit], p.buttons input + a, p.buttons button + button { margin-left: 0; }
 table.list td.buttons, div.buttons { justify-content: flex-end; }
-table.list td.buttons { display: table-cell; }
 
 /* ---------- tables (table.list) ---------- */
 table.list, .table-list {
@@ -636,7 +635,7 @@ table.list td.id { width: 1%; }
 table.list td.hours, table.list td.spent_hours, table.list td.estimated_hours, table.list td.total_spent_hours,
 table.list td.downloads, table.list td.filesize, table.list th.hours { text-align: right; }
 table.list td.checkbox, table.list th.checkbox { width: 36px; padding: 0 0 0 12px; text-align: left; }
-table.list td.buttons { width: 1%; white-space: nowrap; text-align: right; }
+table.list td.buttons { display: table-cell; width: 1%; white-space: nowrap; text-align: right; }
 table.list td.tick, table.list td.reorder { text-align: center; }
 table.list td.name, table.list td.subject, table.list td.title, table.list td.description { min-width: 160px; }
 table.list td.name > a, table.list td.subject > a, table.list td.title > a { font-weight: var(--gb-fw-medium); }
@@ -740,7 +739,7 @@ div.flash::before, #errorExplanation::before, .conflict::before, div.warning::be
   top: 13px;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: 0;
   background: currentColor;
   -webkit-mask: var(--gb-alert-icon) center / 20px 20px no-repeat;
   mask: var(--gb-alert-icon) center / 20px 20px no-repeat;
@@ -767,7 +766,6 @@ div.flash.warning, .conflict, div.flash.warning:not(:has(svg)), .conflict:not(:h
   --gb-alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l9.5 16.5h-19z'/%3E%3Cpath d='M12 10v4M12 17v.01'/%3E%3C/svg%3E");
 }
 div.flash.warning svg.icon-svg, .conflict svg.icon-svg { stroke: var(--gb-warning); }
-div.flash::before, #errorExplanation::before, .conflict::before, div.warning::before, p.warning::before { border-radius: 0; }
 #errorExplanation ul { margin: 4px 0 0; padding-left: 18px; font-size: var(--gb-fs-md); }
 #errorExplanation ul li { margin: 4px 0; }
 #errorExplanation h2, #errorExplanation p { display: none; }

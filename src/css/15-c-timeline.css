@@ -52,8 +52,7 @@
   line-height: 20px;
   color: var(--gb-text-2);
 }
-.gb-timeline__who { font-weight: var(--gb-fw-bold); }
-.gb-timeline__who { margin-right: 2px; }
+.gb-timeline__who { font-weight: var(--gb-fw-bold); margin-right: 2px; }
 /* the action wraps to the next line as a whole (never 「…しまし／た」); the gap before the chip is the
    action's right margin, so a wrapped chip starts flush left */
 .gb-timeline__action { display: inline-block; margin-right: 6px; }
