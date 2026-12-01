@@ -8,6 +8,7 @@ require File.expand_path('lib/redmine_greenboard/gantt_patch', __dir__)
 require File.expand_path('lib/redmine_greenboard/user_preference_patch', __dir__)
 require File.expand_path('lib/redmine_greenboard/migration/quiet', __dir__)
 require File.expand_path('lib/redmine_greenboard/changeset_key_patch', __dir__)
+require File.expand_path('lib/redmine_greenboard/issue_keys', __dir__)
 
 Redmine::Plugin.register :redmine_greenboard do
   name 'Greenboard'
@@ -43,6 +44,10 @@ Journal.prepend(RedmineGreenboard::Migration::Quiet::JournalPatch) unless Journa
 WikiContent.prepend(RedmineGreenboard::Migration::Quiet::WikiContentPatch) unless WikiContent <= RedmineGreenboard::Migration::Quiet::WikiContentPatch
 
 Changeset.prepend(RedmineGreenboard::ChangesetKeyPatch) unless Changeset <= RedmineGreenboard::ChangesetKeyPatch
+
+# Per-project issue numbers behind the "DEMO-5" keys (refs #75)
+Issue.prepend(RedmineGreenboard::IssueKeys::IssuePatch) unless Issue <= RedmineGreenboard::IssueKeys::IssuePatch
+Project.prepend(RedmineGreenboard::IssueKeys::ProjectPatch) unless Project <= RedmineGreenboard::IssueKeys::ProjectPatch
 
 ActiveSupport.on_load(:action_view) do
   include RedmineGreenboard::ViewHelper

@@ -50,7 +50,7 @@ OS の設定がダークのときは、自動で暗い配色になります。�
 
 1. `themes/greenboard` を Redmine の `themes/` に、`plugins/redmine_greenboard` を `plugins/` にコピーします。
 2. （ボードを使う場合）`redmine_issues_panel` を `plugins/` に入れます。
-3. Redmine を再起動します（プラグインのマイグレーションは不要です）。
+3. Redmine のディレクトリで `bin/rails redmine:plugins:migrate RAILS_ENV=production` を実行し、Redmine を再起動します。課題キー（`DEMO-5`）のプロジェクトごとの番号を保存する表を作り、既存の課題に作成順で番号を振ります。
 4. 管理 → 設定 → 表示 → テーマ で「Greenboard」を選びます。
 
 ### Docker で試す
@@ -168,7 +168,7 @@ PR では GitHub Actions でも同じ確認が動きます。詳しくは `docs/
 `redmine_greenboard` のテストは Redmine 本体のテストの仕組みで動きます。Redmine 6 のソースの `plugins/` にこのプラグインを置き（シンボリックリンクでも構いません）、Redmine のディレクトリで実行します。
 
 ```bash
-RAILS_ENV=test bin/rails db:create db:migrate
+RAILS_ENV=test bin/rails db:create db:migrate redmine:plugins:migrate
 bin/rails redmine:plugins:test NAME=redmine_greenboard
 ```
 

@@ -82,6 +82,7 @@ class GreenboardMigrationImporterTest < ActiveSupport::TestCase
     assert_equal 'v1.0', bug.fixed_version.name
     assert_equal 'フロント', bug.category.name
     assert_equal 'SHOP-1', key_of(bug)
+    assert_equal 1, RedmineGreenboard::IssueKeys.number(bug), "SHOP-1 keeps its number (refs #75)"
     assert_equal 1.5, bug.spent_hours
 
     doc = imported('手順書を書く')

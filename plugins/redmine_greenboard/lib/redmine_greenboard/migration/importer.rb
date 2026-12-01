@@ -378,6 +378,8 @@ module RedmineGreenboard
         issue.category = category(src['category'])
         issue.custom_field_values = { key_field.id.to_s => src['key'] } if key_field && src['key'].present?
         issue.notify = false
+        # keep the source's number when it is free here: Backlog's PRJ-12 or GitLab's #12 becomes DEMO-12 (refs #75)
+        issue.gb_requested_number = src['key'].to_s[/(?:-|\A#)(\d+)\z/, 1]&.to_i
         unless issue.save
           @run.log("#{src['key'] || issue.subject}: #{issue.errors.full_messages.join(', ')} — saved without validation")
           issue.save(validate: false) or raise ActiveRecord::RecordInvalid, issue
