@@ -18,11 +18,11 @@ class GreenboardMigrationJiraApiTest < ActiveSupport::TestCase
     { 'key' => key, 'fields' => { 'summary' => "Summary of #{key}", 'created' => '2026-11-01T00:00:00.000+0000' } }
   end
 
-  def collect(worklog, second_worklog = worklog)
+  def collect(worklog, second_worklog = worklog, comments: { 'comments' => [], 'total' => 0 })
     routes = {
       '/rest/api/3/project/SHOP' => { 'name' => 'Shop', 'versions' => [] },
       '/rest/api/3/search/jql' => { 'issues' => [issue('SHOP-1'), issue('SHOP-2')], 'isLast' => true },
-      '/rest/api/3/issue/SHOP-1/comment' => { 'comments' => [], 'total' => 0 },
+      '/rest/api/3/issue/SHOP-1/comment' => comments,
       '/rest/api/3/issue/SHOP-2/comment' => { 'comments' => [], 'total' => 0 },
       '/rest/api/3/issue/SHOP-1/worklog' => worklog,
       '/rest/api/3/issue/SHOP-2/worklog' => second_worklog
@@ -65,5 +65,46 @@ class GreenboardMigrationJiraApiTest < ActiveSupport::TestCase
     e = collect(worklog)['issues'].first['time_entries'].sole
     assert_equal '2026-11-01', e['spent_on'], '08:30 in Tokyo, not the UTC day before'
     assert_in_delta 1.0, e['hours']
+  end
+
+  # Pages of +per_page+ items out of +items+, chosen by the startAt the source asks for
+  def start_at_pages(name, items, per_page)
+    lambda do |q|
+      start = q['startAt']
+      { name => items[start, per_page] || [], 'startAt' => start, 'total' => items.size }
+    end
+  end
+
+  def requests_to(path)
+    @http.requests.select { |p, _| p == path }.map(&:last)
+  end
+
+  def test_comments_over_several_pages
+    bodies = %w[first second third]
+    list = bodies.each_with_index.map do |b, n|
+      { 'author' => { 'accountId' => 'u1' }, 'created' => "2026-11-0#{n + 1}T00:00:00.000+0000", 'body' => b }
+    end
+    list.insert(1, { 'author' => { 'accountId' => 'u1' }, 'created' => '2026-11-01T12:00:00.000+0000', 'body' => ' ' })
+    data = collect({ 'worklogs' => [], 'total' => 0 }, comments: start_at_pages('comments', list, 2))
+    assert_equal bodies, data['issues'].first['comments'].map { |c| c['body'] }, 'every page, blank ones left out'
+    assert_equal [{ 'startAt' => 0, 'maxResults' => 100, 'orderBy' => 'created' },
+                  { 'startAt' => 2, 'maxResults' => 100, 'orderBy' => 'created' }],
+                 requests_to('/rest/api/3/issue/SHOP-1/comment')
+  end
+
+  def test_work_logs_over_several_pages
+    list = (1..5).map do |n|
+      { 'author' => { 'accountId' => 'u1' }, 'started' => "2026-11-0#{n}T01:00:00.000+0000", 'timeSpentSeconds' => n * 3600 }
+    end
+    data = collect(start_at_pages('worklogs', list, 2), { 'worklogs' => [], 'total' => 0 })
+    assert_equal [1.0, 2.0, 3.0, 4.0, 5.0], data['issues'].first['time_entries'].map { |e| e['hours'] }
+    assert_equal [0, 2, 4], requests_to('/rest/api/3/issue/SHOP-1/worklog').map { |q| q['startAt'] }
+    assert requests_to('/rest/api/3/issue/SHOP-1/worklog').all? { |q| q['maxResults'] == 1000 }
+  end
+
+  def test_an_empty_page_ends_the_paging_even_below_the_total
+    page = { 'worklogs' => [], 'total' => 5 }
+    collect(page)
+    assert_equal 1, requests_to('/rest/api/3/issue/SHOP-1/worklog').size
   end
 end

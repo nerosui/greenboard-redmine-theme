@@ -22,17 +22,19 @@ module GreenboardMigrationTestHelper
 end
 
 # Stands in for Migration::Http in the API sources: answers each path from +routes+ (a value,
-# an exception to raise, or a lambda) and fails on any request the test did not expect.
+# an exception to raise, or a lambda — given the query when it takes one argument) and fails on
+# any request the test did not expect. +requests+ keeps each path with its query.
 class GreenboardFakeHttp
-  attr_reader :calls
+  attr_reader :calls, :requests
 
   def initialize(routes)
     @routes = routes
     @calls = []
+    @requests = []
   end
 
-  def get_json(path, _params = {}) = answer(path)
-  def post_json(path, _body) = answer(path)
+  def get_json(path, params = {}) = answer(path, params)
+  def post_json(path, body) = answer(path, body)
 
   def download(path, dest)
     answer(path)
@@ -42,10 +44,11 @@ class GreenboardFakeHttp
 
   private
 
-  def answer(path)
+  def answer(path, params = {})
     @calls << path
+    @requests << [path, params]
     value = @routes.fetch(path) { raise "unexpected request #{path}" }
-    value = value.call if value.respond_to?(:call)
+    value = value.arity == 1 ? value.call(params) : value.call if value.respond_to?(:call)
     raise value if value.is_a?(Exception)
 
     value
