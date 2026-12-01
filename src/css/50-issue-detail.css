@@ -1039,7 +1039,6 @@ body.controller-issues.action-show #relations td.subject .gb-rel-type { height: 
   }
 }
 
-
 /* ---------- files: meta line under the file name, same 16px bottom as the other sections ---------- */
 body.controller-issues.action-show div.issue .gb-sec--files { padding-bottom: 16px; }
 @media screen and (max-width: 599.98px) {

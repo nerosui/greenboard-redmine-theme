@@ -1628,7 +1628,6 @@ html body.controller-wiki #content > p.breadcrumb {
 .gb-wiki-oldrev-by a.user { color: var(--gb-text); font-weight: var(--gb-fw-bold); }
 .gb-wiki-oldrev-note { color: var(--gb-text); }
 
-
 /* history: pagination under the table */
 .controller-wiki.action-history #content form > .pagination {
   display: flex;

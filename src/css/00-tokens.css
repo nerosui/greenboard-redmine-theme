@@ -311,7 +311,6 @@
 /* @gb-dark-end */
 }
 
-
 @media (prefers-reduced-motion: reduce) {
   :root { --gb-dur-1: 0ms; --gb-dur-2: 0ms; }
 }
