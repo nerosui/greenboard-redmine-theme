@@ -28,6 +28,8 @@ module RedmineGreenboard
           name notes completed completed_at assignee.name assignee.email due_on start_on created_at modified_at
           tags.name memberships.project.gid memberships.section.name permalink_url created_by.name num_subtasks parent.gid dependencies.gid
         ].join(',')
+        STORY_FIELDS = 'resource_subtype,text,created_at,created_by.name,created_by.email'
+        TIME_FIELDS = 'duration_minutes,entered_on,created_at,created_by.name,created_by.email'
 
         def self.from_csv(table)
           raise Table::Error, 'missing Name column' unless table.has?(H[:subject])
@@ -74,7 +76,7 @@ module RedmineGreenboard
 
         def collect
           project = @http.get_json("/projects/#{@project}", 'opt_fields' => 'name')['data']
-          top = paged('/tasks', 'project' => @project)
+          top = paged('/tasks', { 'project' => @project })
           @run.log("Asana: #{top.size} tasks")
           raw = []
           top.each { |t| walk(t, t.dig('parent', 'gid'), raw) }
@@ -88,11 +90,12 @@ module RedmineGreenboard
 
         private
 
-        def paged(path, params)
+        # every page of a list: each page names the offset of the next one, the last page none
+        def paged(path, params = {}, fields: TASK_FIELDS)
           all = []
           offset = nil
           loop do
-            q = params.merge('opt_fields' => TASK_FIELDS, 'limit' => 100)
+            q = params.merge('opt_fields' => fields, 'limit' => 100)
             q['offset'] = offset if offset
             res = @http.get_json(path, q)
             all.concat(Array(res['data']))
@@ -112,7 +115,7 @@ module RedmineGreenboard
           out << [task, parent_gid]
           return unless task['num_subtasks'].to_i.positive?
 
-          paged("/tasks/#{task['gid']}/subtasks", {}).each { |s| walk(s, task['gid'], out) }
+          paged("/tasks/#{task['gid']}/subtasks").each { |s| walk(s, task['gid'], out) }
         end
 
         def issue(t, parent_gid)
@@ -140,16 +143,7 @@ module RedmineGreenboard
         def time_entries(gid)
           return [] if @no_time
 
-          list = []
-          offset = nil
-          loop do
-            q = { 'opt_fields' => 'duration_minutes,entered_on,created_at,created_by.name,created_by.email', 'limit' => 100 }
-            q['offset'] = offset if offset
-            res = @http.get_json("/tasks/#{gid}/time_tracking_entries", q)
-            list.concat(Array(res['data']))
-            offset = res.dig('next_page', 'offset')
-            break unless offset
-          end
+          list = paged("/tasks/#{gid}/time_tracking_entries", fields: TIME_FIELDS)
           list.filter_map do |e|
             Base.time_entry(user: person(e['created_by']), spent_on: e['entered_on'], hours: e['duration_minutes'].to_f / 60,
                             created_on: Base.time(e['created_at']))
@@ -167,16 +161,7 @@ module RedmineGreenboard
         end
 
         def comments(gid)
-          stories = []
-          offset = nil
-          loop do
-            q = { 'opt_fields' => 'resource_subtype,text,created_at,created_by.name,created_by.email', 'limit' => 100 }
-            q['offset'] = offset if offset
-            res = @http.get_json("/tasks/#{gid}/stories", q)
-            stories.concat(Array(res['data']))
-            offset = res.dig('next_page', 'offset')
-            break unless offset
-          end
+          stories = paged("/tasks/#{gid}/stories", fields: STORY_FIELDS)
           stories.select { |s| s['resource_subtype'] == 'comment_added' && s['text'].to_s.strip != '' }.map do |s|
             { 'author' => person(s['created_by']), 'created_on' => Base.time(s['created_at']), 'body' => s['text'] }
           end

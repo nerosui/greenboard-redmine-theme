@@ -201,15 +201,7 @@ module RedmineGreenboard
         def worklogs(key)
           return [] if @no_worklogs
 
-          all = []
-          start = 0
-          loop do
-            page = @http.get_json("/rest/api/3/issue/#{key}/worklog", 'startAt' => start, 'maxResults' => 1000)
-            list = Array(page['worklogs'])
-            all.concat(list)
-            start += list.size
-            break if list.empty? || start >= page['total'].to_i
-          end
+          all = start_at_pages("/rest/api/3/issue/#{key}/worklog", 'worklogs', 'maxResults' => 1000)
           @worklogs_ok = true
           all.filter_map do |w|
             Base.time_entry(user: api_person(w['author']), spent_on: w['started'],
@@ -228,6 +220,21 @@ module RedmineGreenboard
           []
         end
 
+        # every page of an issue's comments or work logs: +startAt+ moves past what came back,
+        # until a page is empty or +total+ is reached. (The issue search pages by nextPageToken.)
+        def start_at_pages(path, key, params)
+          all = []
+          start = 0
+          loop do
+            page = @http.get_json(path, { 'startAt' => start }.merge(params))
+            list = Array(page[key])
+            all.concat(list)
+            start += list.size
+            break if list.empty? || start >= page['total'].to_i
+          end
+          all
+        end
+
         def api_person(u)
           return nil unless u
 
@@ -235,15 +242,7 @@ module RedmineGreenboard
         end
 
         def comments(key, media)
-          all = []
-          start = 0
-          loop do
-            page = @http.get_json("/rest/api/3/issue/#{key}/comment", 'startAt' => start, 'maxResults' => 100, 'orderBy' => 'created')
-            list = Array(page['comments'])
-            all.concat(list)
-            start += list.size
-            break if list.empty? || start >= page['total'].to_i
-          end
+          all = start_at_pages("/rest/api/3/issue/#{key}/comment", 'comments', 'maxResults' => 100, 'orderBy' => 'created')
           all.filter_map do |c|
             body = Adf.to_markdown(c['body'], media)
             next if body.strip.empty?
