@@ -73,14 +73,18 @@ module RedmineGreenboard
       end
 
       def table(rows, media)
-        lines = Array(rows).map do |row|
-          cells = Array(row['content']).map { |cell| blocks(cell['content'], media).gsub(/\s*\n+\s*/, ' ').gsub('|', '\|') }
-          "| #{cells.join(' | ')} |"
-        end
-        return '' if lines.empty?
+        rows = Array(rows).map { |row| Array(row['content']).map { |cell| table_cell(blocks(cell['content'], media)) } }
+        return '' if rows.empty?
 
-        cols = lines.first.count('|') - 1
-        ([lines.first, "|#{' --- |' * [cols, 1].max}"] + lines.drop(1)).join("\n")
+        lines = rows.map { |cells| "| #{cells.join(' | ')} |" }
+        ([lines.first, "|#{' --- |' * [rows.first.size, 1].max}"] + lines.drop(1)).join("\n")
+      end
+
+      # One line per cell. A pipe ends the cell unless escaped, and a backslash right before it would
+      # escape the escape (`\\|` is a backslash, then the end of the cell), so those backslashes are
+      # doubled too. Other backslashes are left as they are: inside a code span they are literal.
+      def table_cell(str)
+        str.gsub(/\s*\n+\s*/, ' ').gsub(/(\\*)\|/) { "#{Regexp.last_match(1) * 2}\\|" }
       end
 
       def media_ref(node, media)
